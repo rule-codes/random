@@ -1,0 +1,8 @@
+description: "A platform-independent CSPRNG generator contract with typed errno/NTSTATUS-preserving errors for Swift."
+topics:
+  - primitives
+  - random
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
