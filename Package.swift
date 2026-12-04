@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Random", targets: ["Random"]),
-
-        .library(name: "Random Foundation Integration", targets: ["Random Foundation Integration"]),
-        .library(name: "Random Test Support", targets: ["Random Test Support"]),
+        .library(name: "Random", targets: ["Random"])
     ],
     dependencies: [],
     targets: [
@@ -24,27 +21,10 @@ let package = Package(
             dependencies: [],
             path: "Sources/Random"
         ),
-
-        .target(
-            name: "Random Foundation Integration",
-            dependencies: [
-                .target(name: "Random")
-            ],
-            path: "Sources/Random Foundation Integration"
-        ),
-        .target(
-            name: "Random Test Support",
-            dependencies: [
-                .target(name: "Random")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Random Tests",
             dependencies: [
-                .target(name: "Random"),
-                .target(name: "Random Test Support"),
-                .target(name: "Random Foundation Integration"),
+                .target(name: "Random")
             ],
             path: "Tests/Random Tests"
         ),
