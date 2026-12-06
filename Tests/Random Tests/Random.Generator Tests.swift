@@ -12,7 +12,7 @@ private struct MockGenerator: Sendable {
 extension MockGenerator: Random.Generator {
     mutating func fill(_ buffer: UnsafeMutableRawBufferPointer) throws(Random.Error) {
         guard let baseAddress = buffer.baseAddress else { return }
-        buffer.indices.forEach { i in
+        for i in buffer.indices {
             unsafe baseAddress.storeBytes(of: fillByte, toByteOffset: i, as: UInt8.self)
         }
     }
