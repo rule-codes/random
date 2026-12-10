@@ -2,6 +2,6 @@ extension Random {
 
     public protocol Generator: Sendable {
 
-        mutating func fill(_ buffer: UnsafeMutableRawBufferPointer) throws(Random.Error)
+        mutating func fill(_ bytes: inout MutableRawSpan) throws(Random.Error)
     }
 }
