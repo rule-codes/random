@@ -1,0 +1,50 @@
+#if Dependency
+    public import Random
+
+    #if canImport(Darwin)
+        internal import Darwin
+    #elseif canImport(Glibc)
+        internal import Glibc
+    #elseif canImport(Musl)
+        internal import Musl
+    #endif
+
+    extension Random.Shared {
+
+        // swift-linter:disable:next unchecked sendable without reason
+        // REASON: none needed; the type holds no state.
+        public struct System {
+
+            public init() {}
+        }
+    }
+
+    extension Random.Shared.System: Random.Generator {
+
+        public mutating func fill(_ bytes: inout MutableRawSpan) throws(Random.Error) {
+            try bytes.withUnsafeMutableBytes {
+                (buffer: UnsafeMutableRawBufferPointer) throws(Random.Error) in
+                guard let base = buffer.baseAddress, buffer.count > 0 else { return }
+                #if canImport(Darwin)
+                    unsafe arc4random_buf(base, buffer.count)
+                #elseif canImport(Glibc) || canImport(Musl)
+                    let descriptor = unsafe open("/dev/urandom", O_RDONLY | O_CLOEXEC)
+                    if descriptor < 0 { throw .systemError(errno) }
+                    defer { _ = close(descriptor) }
+                    var done = 0
+                    while done < buffer.count {
+                        let count = unsafe read(descriptor, base + done, buffer.count - done)
+                        if count < 0 {
+                            if errno == EINTR { continue }
+                            throw .systemError(errno)
+                        }
+                        if count == 0 { throw .entropyNotReady }
+                        done += count
+                    }
+                #else
+                    throw .entropyNotReady
+                #endif
+            }
+        }
+    }
+#endif

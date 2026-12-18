@@ -13,14 +13,30 @@ let package = Package(
     ],
     products: [
         .library(name: "Random", targets: ["Random"]),
+        .library(name: "Random Dependency", targets: ["Random Dependency"]),
         .library(name: "Random Test Support", targets: ["Random Test Support"]),
     ],
-    dependencies: [],
+    traits: [
+        .trait(name: "Dependency", description: "Random Dependency: the key `random` of the dependency values, a shared and locked `Random.Generator`")
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+    ],
     targets: [
         .target(
             name: "Random",
             dependencies: [],
             path: "Sources/Random"
+        ),
+        .target(
+            name: "Random Dependency",
+            dependencies: [
+                .target(name: "Random"),
+                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
+                .product(name: "Lock", package: "lock", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Sources/Random Dependency"
         ),
         .target(
             name: "Random Test Support",
@@ -36,6 +52,15 @@ let package = Package(
                 .target(name: "Random Test Support"),
             ],
             path: "Tests/Random Tests"
+        ),
+        .testTarget(
+            name: "Random Dependency Tests",
+            dependencies: [
+                .target(name: "Random Dependency"),
+                .target(name: "Random Test Support"),
+                .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Tests/Random Dependency Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
