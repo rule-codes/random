@@ -11,9 +11,7 @@
 
     extension Random.Shared {
 
-        // swift-linter:disable:next unchecked sendable without reason
-        // REASON: none needed; the type holds no state.
-        public struct System {
+        public struct System: Sendable {
 
             public init() {}
         }
