@@ -7,6 +7,8 @@
         internal import Glibc
     #elseif canImport(Musl)
         internal import Musl
+    #elseif canImport(WinSDK)
+        internal import WinSDK
     #endif
 
     extension Random.Shared {
@@ -39,6 +41,14 @@
                         if count == 0 { throw .entropyNotReady }
                         done += count
                     }
+                #elseif canImport(WinSDK)
+                    let status = unsafe BCryptGenRandom(
+                        nil,
+                        base.assumingMemoryBound(to: UInt8.self),
+                        ULONG(buffer.count),
+                        ULONG(BCRYPT_USE_SYSTEM_PREFERRED_RNG)
+                    )
+                    if status != 0 { throw .systemError(Int32(truncatingIfNeeded: status)) }
                 #else
                     throw .entropyNotReady
                 #endif
