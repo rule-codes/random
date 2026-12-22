@@ -37,6 +37,42 @@
         }
 
         @Test
+        func `A value set for the key is the one read`() throws {
+            var seeded = Random.Shared.Seeded(seed: 7)
+            let expected = try Self.bytes(16, from: &seeded)
+            var shared = withDependencies {
+                $0.random = Random.Shared(Random.Shared.Seeded(seed: 7))
+            } operation: {
+                Dependency(\.random).wrappedValue
+            }
+            #expect(try Self.bytes(16, from: &shared) == expected)
+        }
+
+        @Test
+        func `The preview value is deterministic`() throws {
+            var seeded = Random.Shared.Seeded(seed: 0)
+            let expected = try Self.bytes(16, from: &seeded)
+            var shared = withDependencies {
+                $0.context = .preview
+            } operation: {
+                Dependency(\.random).wrappedValue
+            }
+            #expect(try Self.bytes(16, from: &shared) == expected)
+        }
+
+        @Test
+        func `The live value is not the seeded sequence`() throws {
+            var seeded = Random.Shared.Seeded(seed: 0)
+            let fixed = try Self.bytes(16, from: &seeded)
+            var shared = withDependencies {
+                $0.context = .live
+            } operation: {
+                Dependency(\.random).wrappedValue
+            }
+            #expect(try Self.bytes(16, from: &shared) != fixed)
+        }
+
+        @Test
         func `The system source keeps the laws of a generator`() throws {
             #expect(try Random.Laws.fresh(Random.Shared.System()))
         }
