@@ -14,13 +14,17 @@ let package = Package(
     products: [
         .library(name: "Random", targets: ["Random"]),
         .library(name: "Random Dependency", targets: ["Random Dependency"]),
+        .library(name: "Random Sample", targets: ["Random Sample"]),
         .library(name: "Random Test Support", targets: ["Random Test Support"]),
     ],
     traits: [
-        .trait(name: "Dependency", description: "Random Dependency: the key `random` of the dependency values, a shared and locked `Random.Generator`")
+        .trait(name: "Dependency", description: "Random Dependency: the key `random` of the dependency values, a shared and locked `Random.Generator`"),
+        .trait(name: "Sample", description: "Random Sample: samples drawn without replacement from a collection or a sequence"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
+        .package(url: "https://github.com/rule-codes/exponential", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
     ],
     targets: [
@@ -37,6 +41,15 @@ let package = Package(
                 .product(name: "Lock", package: "lock", condition: .when(traits: ["Dependency"])),
             ],
             path: "Sources/Random Dependency"
+        ),
+        .target(
+            name: "Random Sample",
+            dependencies: [
+                .target(name: "Random"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Sample"])),
+                .product(name: "Exponential", package: "exponential", condition: .when(traits: ["Sample"])),
+            ],
+            path: "Sources/Random Sample"
         ),
         .target(
             name: "Random Test Support",
@@ -61,6 +74,14 @@ let package = Package(
                 .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
             ],
             path: "Tests/Random Dependency Tests"
+        ),
+        .testTarget(
+            name: "Random Sample Tests",
+            dependencies: [
+                .target(name: "Random Sample"),
+                .target(name: "Random Test Support"),
+            ],
+            path: "Tests/Random Sample Tests"
         ),
     ],
     swiftLanguageModes: [.v6]

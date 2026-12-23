@@ -10,18 +10,21 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/random", branch: "main")`
 - `.product(name: "Random", package: "random")`
-- `.product(name: "Random Dependency", package: "random")`
+- `.product(name: "Random Dependency", package: "random")`, which needs `traits: ["Dependency"]` on the `.package` line
+- `.product(name: "Random Sample", package: "random")`, which needs `traits: ["Sample"]` on the `.package` line
 - `.product(name: "Random Test Support", package: "random")`
 
 ## Products
 
 - `Random` (library)
 - `Random Dependency` (library)
+- `Random Sample` (library)
 - `Random Test Support` (library)
 
 ## Traits
 
 - `Dependency`
+- `Sample`
 
 ## Platforms
 
