@@ -28,4 +28,6 @@
             }
         }
     }
+
+    extension Random.Shared.Seeded: Swift::Hashable {}
 #endif

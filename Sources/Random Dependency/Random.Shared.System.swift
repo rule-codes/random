@@ -13,7 +13,7 @@
 
     extension Random.Shared {
 
-        public struct System: Sendable {
+        public struct System {
 
             public init() {}
         }
@@ -55,4 +55,6 @@
             }
         }
     }
+
+    extension Random.Shared.System: Swift::Hashable {}
 #endif
