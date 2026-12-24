@@ -48,9 +48,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Random.Shared.Seeded` (struct)
 - `Random.Shared.System` (struct)
 
+### Random_Sample
+
+- `Random.Arrangement` (enum)
+
 ### Random_Test_Support
 
 - `Random.Laws` (enum)
+- `Random.Laws.Mixer` (struct)
 
 ## Laws
 
