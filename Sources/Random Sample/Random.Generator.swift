@@ -1,7 +1,8 @@
 #if Sample
-    import Random
+    public import Random
 
     extension Random.Generator {
+        @inlinable
         mutating func word() throws(Random.Error) -> UInt64 {
             var storage = InlineArray<8, UInt8>(repeating: 0)
             do {
@@ -16,6 +17,7 @@
             return word
         }
 
+        @inlinable
         mutating func below(_ bound: Int) throws(Random.Error) -> Int {
             let range = UInt64(bound)
             var product = try word().multipliedFullWidth(by: range)
@@ -28,6 +30,7 @@
             return Int(product.high)
         }
 
+        @inlinable
         mutating func fraction() throws(Random.Error) -> Double {
             (Double(try word() >> 12) + 0.5) * 0x1p-52
         }

@@ -1,10 +1,11 @@
 #if Sample
     public import Cardinal
-    import Exponential
+    public import Exponential
     public import Random
 
     extension Swift.Sequence {
 
+        @inlinable
         public func sample(
             _ count: Cardinal,
             _ arrangement: Random.Arrangement = .unspecified,

@@ -4,6 +4,7 @@
 
     extension Swift.Collection {
 
+        @inlinable
         public func sample(
             _ count: Cardinal,
             _: Random.Arrangement = .unspecified,

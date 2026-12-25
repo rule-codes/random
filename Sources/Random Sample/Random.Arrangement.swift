@@ -4,7 +4,7 @@
     extension Random {
 
         @frozen
-        public enum Arrangement: Hashable, Sendable {
+        public enum Arrangement: Hashable {
 
             case unspecified
 
