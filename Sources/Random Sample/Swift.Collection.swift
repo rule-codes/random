@@ -16,7 +16,7 @@
             var chosen = Set<Int>()
             chosen.reserveCapacity(size)
             for top in (total - size)..<total {
-                let drawn = try generator.below(top + 1)
+                let drawn = try generator.integer(in: 0...top)
                 if !chosen.insert(drawn).inserted { chosen.insert(top) }
             }
             var sample: [Element] = []

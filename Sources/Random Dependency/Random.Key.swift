@@ -12,9 +12,9 @@
 
         static var liveValue: Random.Shared { Random.Shared.live }
 
-        static var testValue: Random.Shared { Random.Shared(Random.Shared.Seeded(seed: 0)) }
+        static var testValue: Random.Shared { Random.Shared(Random.Seeded(seed: 0)) }
 
-        static var previewValue: Random.Shared { Random.Shared(Random.Shared.Seeded(seed: 0)) }
+        static var previewValue: Random.Shared { Random.Shared(Random.Seeded(seed: 0)) }
     }
 
     extension Random.Shared {

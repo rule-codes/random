@@ -21,17 +21,17 @@ extension `Random.Laws Tests` {
 }
 
 extension `Random.Laws Tests`.`Every generator keeps the laws of Random.Generator` {
-    typealias Mixer = Random.Laws.Mixer
+    typealias Seeded = Random.Seeded
     typealias Failing = `Random.Laws Tests`.Failing
 
     @Test(arguments: [0, 1, 42, .max])
     func `successive fills give new bytes`(seed: UInt64) throws {
-        #expect(try Random.Laws.fresh(Mixer(state: seed)))
+        #expect(try Random.Laws.fresh(Seeded(seed: seed)))
     }
 
     @Test(arguments: [0, 7, .max])
     func `two fills give the bytes of one fill of both`(seed: UInt64) throws {
-        #expect(try Random.Laws.stream(Mixer(state: seed)))
+        #expect(try Random.Laws.stream(Seeded(seed: seed)))
     }
 
     @Test

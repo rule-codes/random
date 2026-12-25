@@ -31,7 +31,7 @@
                     position += 1
                 }
                 guard remaining == 0, let element = iterator.next() else { break }
-                reservoir[try generator.below(size)] = (position, element)
+                reservoir[try generator.integer(in: 0...(size - 1))] = (position, element)
                 position += 1
             }
             if arrangement == .preserved {

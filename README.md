@@ -41,11 +41,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Random` (enum)
 - `Random.Error` (enum)
 - `Random.Generator` (protocol)
+- `Random.Seeded` (struct)
 
 ### Random_Dependency
 
 - `Random.Shared` (class)
-- `Random.Shared.Seeded` (struct)
 - `Random.Shared.System` (struct)
 
 ### Random_Sample
@@ -55,7 +55,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Random_Test_Support
 
 - `Random.Laws` (enum)
-- `Random.Laws.Mixer` (struct)
 
 ## Laws
 

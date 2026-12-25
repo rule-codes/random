@@ -27,7 +27,7 @@
 
         @Test(arguments: [0, 1, 7, 99, 100, 101] as [UInt])
         func `A collection gives exactly the asked number of its elements`(count: UInt) throws {
-            var generator = Random.Laws.Mixer(state: 1)
+            var generator = Random.Seeded(seed: 1)
             let sample = try (0..<100).sample(Cardinal(count), using: &generator)
             #expect(sample.count == Swift.min(Int(count), 100))
             #expect(Set(sample).count == sample.count)
@@ -36,7 +36,7 @@
 
         @Test(arguments: [0, 1, 7, 99, 100, 101] as [UInt])
         func `A sequence gives exactly the asked number of its elements`(count: UInt) throws {
-            var generator = Random.Laws.Mixer(state: 1)
+            var generator = Random.Seeded(seed: 1)
             let sample = try Self.single(100).sample(Cardinal(count), using: &generator)
             #expect(sample.count == Swift.min(Int(count), 100))
             #expect(Set(sample).count == sample.count)
@@ -45,14 +45,14 @@
 
         @Test
         func `A count above the elements gives every element`() throws {
-            var generator = Random.Laws.Mixer(state: 2)
+            var generator = Random.Seeded(seed: 2)
             #expect(try [3, 1, 2].sample(.max, using: &generator) == [3, 1, 2])
             #expect(try Self.single(4).sample(.max, using: &generator) == [0, 1, 2, 3])
         }
 
         @Test(arguments: [0, 3, 42] as [UInt64])
         func `The preserved arrangement keeps the original order`(seed: UInt64) throws {
-            var generator = Random.Laws.Mixer(state: seed)
+            var generator = Random.Seeded(seed: seed)
             let letters = "abcdefghijklmnopqrstuvwxyz"
             let chosen = try letters.sample(9, .preserved, using: &generator)
             #expect(chosen.count == 9)
@@ -64,8 +64,8 @@
 
         @Test
         func `The same seed gives the same sample`() throws {
-            var first = Random.Laws.Mixer(state: 5)
-            var second = Random.Laws.Mixer(state: 5)
+            var first = Random.Seeded(seed: 5)
+            var second = Random.Seeded(seed: 5)
             #expect(try (0..<500).sample(10, using: &first) == (0..<500).sample(10, using: &second))
             #expect(
                 try Self.single(500).sample(10, using: &first)
@@ -86,7 +86,7 @@
 
         @Test
         func `Each pair of five is drawn within 150 of 1000 times in 10000`() throws {
-            var generator = Random.Laws.Mixer(state: 11)
+            var generator = Random.Seeded(seed: 11)
             var indexed: [Set<Int>: Int] = [:]
             var streamed: [Set<Int>: Int] = [:]
             for _ in 0..<10_000 {
@@ -101,7 +101,7 @@
 
         @Test
         func `Each of 200 streamed elements is kept within 150 of 1000 times in 20000`() throws {
-            var generator = Random.Laws.Mixer(state: 13)
+            var generator = Random.Seeded(seed: 13)
             var counts = [Int](repeating: 0, count: 200)
             for _ in 0..<20_000 {
                 for element in try Self.single(200).sample(10, using: &generator) {

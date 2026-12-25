@@ -14,7 +14,7 @@
         @Test
         func `The test value is deterministic`() throws {
             @Dependency(\.random) var random
-            var seeded = Random.Shared.Seeded(seed: 0)
+            var seeded = Random.Seeded(seed: 0)
             let expected = try Self.bytes(16, from: &seeded)
             var shared = random
             #expect(try Self.bytes(16, from: &shared) == expected)
@@ -38,10 +38,10 @@
 
         @Test
         func `A value set for the key is the one read`() throws {
-            var seeded = Random.Shared.Seeded(seed: 7)
+            var seeded = Random.Seeded(seed: 7)
             let expected = try Self.bytes(16, from: &seeded)
             var shared = withDependencies {
-                $0.random = Random.Shared(Random.Shared.Seeded(seed: 7))
+                $0.random = Random.Shared(Random.Seeded(seed: 7))
             } operation: {
                 Dependency(\.random).wrappedValue
             }
@@ -50,7 +50,7 @@
 
         @Test
         func `The preview value is deterministic`() throws {
-            var seeded = Random.Shared.Seeded(seed: 0)
+            var seeded = Random.Seeded(seed: 0)
             let expected = try Self.bytes(16, from: &seeded)
             var shared = withDependencies {
                 $0.context = .preview
@@ -62,7 +62,7 @@
 
         @Test
         func `The live value is not the seeded sequence`() throws {
-            var seeded = Random.Shared.Seeded(seed: 0)
+            var seeded = Random.Seeded(seed: 0)
             let fixed = try Self.bytes(16, from: &seeded)
             var shared = withDependencies {
                 $0.context = .live
@@ -79,8 +79,8 @@
 
         @Test
         func `A seeded source keeps the laws of a generator`() throws {
-            #expect(try Random.Laws.stream(Random.Shared.Seeded(seed: 7)))
-            #expect(try Random.Laws.fresh(Random.Shared.Seeded(seed: 7)))
+            #expect(try Random.Laws.stream(Random.Seeded(seed: 7)))
+            #expect(try Random.Laws.fresh(Random.Seeded(seed: 7)))
         }
     }
 #endif
