@@ -2,7 +2,6 @@ public import Random
 
 extension Random {
 
-    @frozen
     public enum Laws {}
 }
 
