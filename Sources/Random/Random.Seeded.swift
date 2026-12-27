@@ -3,11 +3,11 @@ extension Random {
     @frozen
     public struct Seeded: Hashable {
         @usableFromInline
-        var state: UInt64
+        var source: Random.Splitmix64
 
         @inlinable
         public init(seed: UInt64) {
-            state = seed
+            source = Random.Splitmix64(seed: seed)
         }
     }
 }
@@ -16,11 +16,7 @@ extension Random.Seeded {
 
     @inlinable
     mutating func byte() -> UInt8 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var mixed = state
-        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-        return UInt8(truncatingIfNeeded: mixed ^ (mixed >> 31))
+        UInt8(truncatingIfNeeded: source.next())
     }
 }
 
