@@ -1,26 +1,5 @@
 [
   {
-    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
-    "digest": "fb847a6e32cfdf67-c6ca90f5fbed1313",
-    "claim": "safe",
-    "reason": "open(2) takes every path and every flag and reports a failure as a negative number, which the next line throws. The path is the literal in this call, ended by a zero byte.",
-    "writer": 9893
-  },
-  {
-    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
-    "digest": "2edb5a5f5120ae61-c6ca90f5fbed1313",
-    "claim": "safe",
-    "reason": "close(2) takes every number and reports a failure in its result. The number is `descriptor`, which the guard before it keeps at 0 or above.",
-    "writer": 9893
-  },
-  {
-    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
-    "digest": "24312a2b6a0a4b95-c6ca90f5fbed1313",
-    "claim": "safe",
-    "reason": "read(2) takes every buffer and reports a failure in its result. `done` starts at 0, grows only by what read gave, and the loop runs while it is below `buffer.count`, so the address and the length stay inside `buffer`.",
-    "writer": 9893
-  },
-  {
     "place": "Sources/Random Sample/Swift.Collection.swift sample range",
     "digest": "b4243f60bb763ead-57c7e71bbbb4421a",
     "claim": "safe",

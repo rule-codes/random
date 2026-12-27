@@ -1,10 +1,12 @@
 #if Dependency
     import Dependency_Test_Support
-    import Random_Dependency
+    @testable import Random_Dependency
     import Random_Test_Support
     import Testing
 
-    #if os(Linux)
+    #if canImport(Darwin)
+        import Darwin
+    #elseif canImport(Glibc)
         import Glibc
     #endif
 
@@ -96,30 +98,46 @@
             #expect(many.suffix(1_000).contains { $0 != 0 })
         }
 
-        #if os(Linux)
+        #if !os(Windows)
             @Test
-            func `Memory that cannot be written gives the error of the system`() {
-                guard let missing = unsafe UnsafeMutableRawPointer(bitPattern: 1) else { return }
-                var span = unsafe MutableRawSpan(_unsafeStart: missing, byteCount: 1)
-                var source = Random.Shared.System()
-                var caught: Random.Error?
-                do throws(Random.Error) { try source.fill(&span) } catch { caught = error }
-                #expect(caught == .systemError(EFAULT))
+            func `A short answer is asked again until the bytes are filled`() {
+                var storage = [UInt8](repeating: 0, count: 8)
+                var calls = 0
+                storage.withUnsafeMutableBytes { buffer in
+                    unsafe Random.Shared.System.fill(buffer) { rest in
+                        calls += 1
+                        let count = Swift.min(3, rest.count)
+                        for offset in 0..<count {
+                            unsafe rest[offset] = 1
+                        }
+                        return count
+                    }
+                }
+                #expect(calls == 3)
+                #expect(storage == [UInt8](repeating: 1, count: 8))
             }
 
-            @Test(.timeLimit(.minutes(1)))
-            func `A process that may open no file gets the error of the system`() async {
-                await #expect(processExitsWith: .success) {
-                    let files = __rlimit_resource_t(RLIMIT_NOFILE.rawValue)
-                    var before = rlimit()
-                    guard unsafe getrlimit(files, &before) == 0 else { exit(2) }
-                    var none = rlimit(rlim_cur: 0, rlim_max: before.rlim_max)
-                    guard unsafe setrlimit(files, &none) == 0 else { exit(3) }
-                    var source = Random.Shared.System()
-                    var caught: Random.Error?
-                    do throws(Random.Error) { _ = try Self.bytes(1, from: &source) } catch { caught = error }
-                    guard unsafe setrlimit(files, &before) == 0 else { exit(4) }
-                    exit(caught == .systemError(EMFILE) ? 0 : 1)
+            @Test
+            func `An interrupted call is asked again`() {
+                var storage = [UInt8](repeating: 0, count: 4)
+                var calls = 0
+                storage.withUnsafeMutableBytes { buffer in
+                    unsafe Random.Shared.System.fill(buffer) { rest in
+                        calls += 1
+                        if calls == 1 { return -Int(EINTR) }
+                        return rest.count
+                    }
+                }
+                #expect(calls == 2)
+            }
+
+            @Test(.timeLimit(.minutes(1)), arguments: [-Int(ENOSYS), -Int(EFAULT), 0, 5])
+            func `A failing call ends the process`(answer: Int) async {
+                await #expect(processExitsWith: .failure) { [answer] in
+                    var storage = [UInt8](repeating: 0, count: 4)
+                    storage.withUnsafeMutableBytes { buffer in
+                        unsafe Random.Shared.System.fill(buffer) { _ in answer }
+                    }
                 }
             }
         #endif

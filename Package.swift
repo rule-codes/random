@@ -37,10 +37,16 @@ let package = Package(
             name: "Random Dependency",
             dependencies: [
                 .target(name: "Random"),
+                .target(name: "Random Shims", condition: .when(traits: ["Dependency"])),
                 .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
                 .product(name: "Lock", package: "lock", condition: .when(traits: ["Dependency"])),
             ],
             path: "Sources/Random Dependency"
+        ),
+        .target(
+            name: "Random Shims",
+            path: "Sources/Random Shims",
+            publicHeadersPath: "include"
         ),
         .target(
             name: "Random Sample",

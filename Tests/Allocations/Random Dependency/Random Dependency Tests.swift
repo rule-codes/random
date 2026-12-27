@@ -10,13 +10,11 @@
         func `Random.Shared.System fills bytes`() {
             var source = Random.Shared.System()
             var storage = [UInt8](repeating: 0, count: 16)
-            var failure: Random.Error?
             Self.record("Random.Shared.System.fill(_:)", expected: 0) {
                 var span = storage.mutableSpan
                 var bytes = span.mutableBytes
-                do throws(Random.Error) { try source.fill(&bytes) } catch { failure = error }
+                source.fill(&bytes)
             }
-            #expect(failure == nil)
             Benchmark.consume(storage)
         }
 
