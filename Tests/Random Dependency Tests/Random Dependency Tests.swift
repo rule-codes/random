@@ -110,12 +110,16 @@
             @Test(.timeLimit(.minutes(1)))
             func `A process that may open no file gets the error of the system`() async {
                 await #expect(processExitsWith: .success) {
-                    var none = rlimit(rlim_cur: 0, rlim_max: 0)
-                    let limited = unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &none)
+                    let files = __rlimit_resource_t(RLIMIT_NOFILE.rawValue)
+                    var before = rlimit()
+                    guard unsafe getrlimit(files, &before) == 0 else { exit(2) }
+                    var none = rlimit(rlim_cur: 0, rlim_max: before.rlim_max)
+                    guard unsafe setrlimit(files, &none) == 0 else { exit(3) }
                     var source = Random.Shared.System()
                     var caught: Random.Error?
                     do throws(Random.Error) { _ = try Self.bytes(1, from: &source) } catch { caught = error }
-                    exit(limited == 0 && caught == .systemError(EMFILE) ? 0 : 1)
+                    guard unsafe setrlimit(files, &before) == 0 else { exit(4) }
+                    exit(caught == .systemError(EMFILE) ? 0 : 1)
                 }
             }
         #endif
