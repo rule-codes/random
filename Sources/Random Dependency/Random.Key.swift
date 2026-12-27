@@ -18,6 +18,6 @@
     }
 
     extension Random.Shared {
-        fileprivate static let live = Random.Shared(Random.Shared.System())
+        fileprivate static let live = Random.Shared(Random.System())
     }
 #endif

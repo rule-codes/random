@@ -43,11 +43,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Random.Generator` (protocol)
 - `Random.Seeded` (struct)
 - `Random.Splitmix64` (struct)
+- `Random.System` (struct)
 
 ### Random_Dependency
 
 - `Random.Shared` (class)
-- `Random.Shared.System` (struct)
 
 ### Random_Sample
 

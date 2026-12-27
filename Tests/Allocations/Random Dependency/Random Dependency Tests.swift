@@ -7,18 +7,6 @@
 
     extension Allocations {
         @Test
-        func `Random.Shared.System fills bytes`() {
-            var source = Random.Shared.System()
-            var storage = [UInt8](repeating: 0, count: 16)
-            Self.record("Random.Shared.System.fill(_:)", expected: 0) {
-                var span = storage.mutableSpan
-                var bytes = span.mutableBytes
-                source.fill(&bytes)
-            }
-            Benchmark.consume(storage)
-        }
-
-        @Test
         func `Random.Seeded fills bytes`() {
             var source = Random.Seeded(seed: 7)
             var storage = [UInt8](repeating: 0, count: 16)

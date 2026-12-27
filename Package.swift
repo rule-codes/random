@@ -30,14 +30,15 @@ let package = Package(
     targets: [
         .target(
             name: "Random",
-            dependencies: [],
+            dependencies: [
+                .target(name: "Random Shims", condition: .when(platforms: [.linux, .android]))
+            ],
             path: "Sources/Random"
         ),
         .target(
             name: "Random Dependency",
             dependencies: [
                 .target(name: "Random"),
-                .target(name: "Random Shims", condition: .when(traits: ["Dependency"])),
                 .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
                 .product(name: "Lock", package: "lock", condition: .when(traits: ["Dependency"])),
             ],
