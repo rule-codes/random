@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
+    "digest": "fb847a6e32cfdf67-c6ca90f5fbed1313",
+    "claim": "safe",
+    "reason": "open(2) takes every path and every flag and reports a failure as a negative number, which the next line throws. The path is the literal in this call, ended by a zero byte.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
+    "digest": "2edb5a5f5120ae61-c6ca90f5fbed1313",
+    "claim": "safe",
+    "reason": "close(2) takes every number and reports a failure in its result. The number is `descriptor`, which the guard before it keeps at 0 or above.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Dependency/Random.Shared.System.swift fill unseen",
+    "digest": "24312a2b6a0a4b95-c6ca90f5fbed1313",
+    "claim": "safe",
+    "reason": "read(2) takes every buffer and reports a failure in its result. `done` starts at 0, grows only by what read gave, and the loop runs while it is below `buffer.count`, so the address and the length stay inside `buffer`.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Sample/Swift.Collection.swift sample range",
+    "digest": "b4243f60bb763ead-57c7e71bbbb4421a",
+    "claim": "safe",
+    "reason": "The guards before the loop give 0 < size < total, and `rank` is at least 0, so `top`, total - size + rank, is at least 1.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Sample/Swift.Collection.swift sample unseen",
+    "digest": "3ba01428bc0f3454-57c7e71bbbb4421a",
+    "claim": "safe",
+    "reason": "The offsets come from `chosen`, which holds only numbers from 0 to `total - 1`, and `sorted()` gives them in rising order, so each step goes forward and ends before `endIndex`.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Sample/Swift.Collection.swift sample index",
+    "digest": "b2103a8ee1cccb6c-57c7e71bbbb4421a",
+    "claim": "safe",
+    "reason": "`index` was moved to an offset out of `chosen`, which holds only numbers from 0 to `total - 1`, where `total` is the count of this collection, so it is before `endIndex`.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random Sample/Swift.Sequence.swift sample index",
+    "digest": "97888e5a8fd0b84e-57c7e71bbbb4421a",
+    "claim": "safe",
+    "reason": "`integer(in:)` gives a number inside its range, here 0 to size - 1, and the condition of the loop holds `reservoir.count == size`.",
+    "writer": 9893
+  },
+  {
+    "place": "Sources/Random/Random.Seeded.swift fill unseen",
+    "digest": "85a97c752e2e54dc-b17203bcd3a70b19",
+    "claim": "safe",
+    "reason": "The offset comes from `bytes.byteOffsets`, the offsets of this span, and one UInt8 is one byte with no alignment, so each write stays inside the span.",
+    "writer": 9893
+  }
+]

@@ -16,6 +16,17 @@
             }
         }
 
+        struct Scripted: Random.Generator {
+            var words: [UInt64]
+
+            mutating func fill(_ bytes: inout MutableRawSpan) {
+                let word = words.removeFirst()
+                for offset in bytes.byteOffsets {
+                    bytes.storeBytes(of: UInt8(truncatingIfNeeded: word >> (8 * offset)), toByteOffset: offset, as: UInt8.self)
+                }
+            }
+        }
+
         static func single(_ count: Int) -> AnyIterator<Int> {
             var next = 0
             return AnyIterator {
@@ -48,6 +59,23 @@
             var generator = Random.Seeded(seed: 2)
             #expect(try [3, 1, 2].sample(.max, using: &generator) == [3, 1, 2])
             #expect(try Self.single(4).sample(.max, using: &generator) == [0, 1, 2, 3])
+        }
+
+        @Test
+        func `A gap longer than any sequence keeps what was drawn before it`() throws {
+            var generator = Scripted(words: [0, .max, 0, 0, 0])
+            let sample = try Self.single(1_000).sample(1, using: &generator)
+            #expect(generator.words.isEmpty)
+            #expect(sample.count == 1)
+            #expect(sample.allSatisfy { (1...2).contains($0) })
+        }
+
+        @Test
+        func `Taking none or all of a collection draws nothing`() throws {
+            var generator = Failing()
+            #expect(try [3, 1, 2].sample(0, using: &generator) == [])
+            #expect(try [3, 1, 2].sample(3, using: &generator) == [3, 1, 2])
+            #expect(try [Int]().sample(1, using: &generator) == [])
         }
 
         @Test(arguments: [0, 3, 42] as [UInt64])

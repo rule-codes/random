@@ -25,7 +25,7 @@
             while reservoir.count == size {
                 weight *= Double.exp(Double.log(try generator.fraction()) / Double(size))
                 let gap = Double.log(try generator.fraction()) / Double.log1p(-weight)
-                var remaining = gap < Double(Int.max) ? Int(gap) : Int.max
+                var remaining = Int(exactly: gap.rounded(.towardZero)) ?? .max
                 while remaining > 0, iterator.next() != nil {
                     remaining -= 1
                     position += 1

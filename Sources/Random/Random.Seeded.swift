@@ -39,7 +39,7 @@ extension Random.Seeded: Swift::RandomNumberGenerator {
     @inlinable
     public mutating func next() -> UInt64 {
         var word: UInt64 = 0
-        for shift in stride(from: 0, to: UInt64.bitWidth, by: UInt8.bitWidth) {
+        for shift in stride(from: 0, to: UInt64.bitWidth, by: 8) {
             word |= UInt64(byte()) << shift
         }
         return word

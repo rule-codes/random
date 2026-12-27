@@ -33,22 +33,27 @@
                     defer { _ = close(descriptor) }
                     var done = 0
                     while done < buffer.count {
-                        let count = unsafe read(descriptor, base + done, buffer.count - done)
+                        let count = unsafe read(descriptor, base + done, buffer.count &- done)
                         if count < 0 {
                             if errno == EINTR { continue }
                             throw .systemError(errno)
                         }
                         if count == 0 { throw .entropyNotReady }
-                        done += count
+                        done &+= count
                     }
                 #elseif canImport(WinSDK)
-                    let status = unsafe BCryptGenRandom(
-                        nil,
-                        base.assumingMemoryBound(to: UInt8.self),
-                        ULONG(buffer.count),
-                        ULONG(BCRYPT_USE_SYSTEM_PREFERRED_RNG)
-                    )
-                    if status != 0 { throw .systemError(Int32(truncatingIfNeeded: status)) }
+                    var done = 0
+                    while done < buffer.count {
+                        let count = ULONG(clamping: buffer.count &- done)
+                        let status = unsafe BCryptGenRandom(
+                            nil,
+                            (base + done).assumingMemoryBound(to: UInt8.self),
+                            count,
+                            ULONG(BCRYPT_USE_SYSTEM_PREFERRED_RNG)
+                        )
+                        if status != 0 { throw .systemError(Int32(truncatingIfNeeded: status)) }
+                        done &+= Int(count)
+                    }
                 #else
                     throw .entropyNotReady
                 #endif

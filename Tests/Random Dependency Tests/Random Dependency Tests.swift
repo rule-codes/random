@@ -4,6 +4,10 @@
     import Random_Test_Support
     import Testing
 
+    #if os(Linux)
+        import Glibc
+    #endif
+
     extension Random {
         @Suite(.dependencies)
         struct `Dependency Tests` {}
@@ -82,5 +86,38 @@
             #expect(try Random.Laws.stream(Random.Seeded(seed: 7)))
             #expect(try Random.Laws.fresh(Random.Seeded(seed: 7)))
         }
+
+        @Test
+        func `The system source fills no bytes and any number of them`() throws {
+            var source = Random.Shared.System()
+            #expect(try Self.bytes(0, from: &source) == [])
+            let many = try Self.bytes(100_000, from: &source)
+            #expect(Set(many).count == 256)
+            #expect(many.suffix(1_000).contains { $0 != 0 })
+        }
+
+        #if os(Linux)
+            @Test
+            func `Memory that cannot be written gives the error of the system`() {
+                guard let missing = unsafe UnsafeMutableRawPointer(bitPattern: 1) else { return }
+                var span = unsafe MutableRawSpan(_unsafeStart: missing, byteCount: 1)
+                var source = Random.Shared.System()
+                var caught: Random.Error?
+                do throws(Random.Error) { try source.fill(&span) } catch { caught = error }
+                #expect(caught == .systemError(EFAULT))
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `A process that may open no file gets the error of the system`() async {
+                await #expect(processExitsWith: .success) {
+                    var none = rlimit(rlim_cur: 0, rlim_max: 0)
+                    let limited = unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &none)
+                    var source = Random.Shared.System()
+                    var caught: Random.Error?
+                    do throws(Random.Error) { _ = try Self.bytes(1, from: &source) } catch { caught = error }
+                    exit(limited == 0 && caught == .systemError(EMFILE) ? 0 : 1)
+                }
+            }
+        #endif
     }
 #endif

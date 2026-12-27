@@ -36,7 +36,7 @@ extension Random.Generator {
         guard let narrow = UInt64(exactly: span) else {
             return range.lowerBound &+ Integer(truncatingIfNeeded: try wide(span))
         }
-        let drawn = narrow == .max ? try word() : try below(narrow + 1)
+        let drawn = narrow == .max ? try word() : try below(narrow &+ 1)
         return range.lowerBound &+ Integer(truncatingIfNeeded: drawn)
     }
 
@@ -57,13 +57,14 @@ extension Random.Generator {
         _ most: Magnitude
     ) throws(Random.Error) -> Magnitude {
         let mask = Magnitude.max >> most.leadingZeroBitCount
-        while true {
-            var drawn: Magnitude = 0
-            for shift in stride(from: 0, to: Magnitude.bitWidth, by: UInt64.bitWidth) {
+        var drawn: Magnitude
+        repeat {
+            drawn = 0
+            for shift in stride(from: 0, to: Magnitude.bitWidth, by: 64) {
                 drawn |= Magnitude(truncatingIfNeeded: try word()) << shift
             }
             drawn &= mask
-            if drawn <= most { return drawn }
-        }
+        } while drawn > most
+        return drawn
     }
 }

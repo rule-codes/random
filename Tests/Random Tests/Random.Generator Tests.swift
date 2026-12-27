@@ -58,4 +58,36 @@ struct `Random.Generator Tests` {
         }
         #expect(signs == [-1, 1])
     }
+
+    struct Scripted: Random.Generator {
+        var words: [UInt64]
+
+        mutating func fill(_ bytes: inout MutableRawSpan) {
+            let word = words.removeFirst()
+            for offset in bytes.byteOffsets {
+                bytes.storeBytes(of: UInt8(truncatingIfNeeded: word >> (8 * offset)), toByteOffset: offset, as: UInt8.self)
+            }
+        }
+    }
+
+    @Test
+    func `a word that would favour some integers is drawn again, and no other is`() throws {
+        let range = 0...(UInt64(3) << 62 - 1)
+        var refused = Scripted(words: [0, 3, 7])
+        #expect(try refused.integer(in: range) == 2)
+        #expect(refused.words == [7])
+        var kept = Scripted(words: [3, 7])
+        #expect(try kept.integer(in: range) == 2)
+        #expect(kept.words == [7])
+    }
+
+    @Test
+    func `each remainder of a range of three quarters of a word is as likely`() throws {
+        var generator = Random.Seeded(seed: 5)
+        var counts = [0, 0, 0]
+        for _ in 0..<6_000 {
+            counts[Int(try generator.integer(in: 0...(UInt64(3) << 62 - 1)) % 3)] += 1
+        }
+        #expect(counts.allSatisfy { abs($0 - 2_000) <= 200 })
+    }
 }
