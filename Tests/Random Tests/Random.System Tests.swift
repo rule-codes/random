@@ -3,6 +3,14 @@ import Testing
 
 @testable import Random
 
+#if canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#elseif canImport(Android)
+    import Android
+#endif
+
 extension Random {
     @Suite
     struct `System Tests` {}
@@ -58,7 +66,7 @@ extension Random.`System Tests` {
             storage.withUnsafeMutableBytes { buffer in
                 unsafe Random.System.fill(buffer) { rest in
                     calls += 1
-                    if calls == 1 { return Random.System.interrupted }
+                    if calls == 1 { return -Int(EINTR) }
                     return rest.count
                 }
             }
@@ -69,8 +77,12 @@ extension Random.`System Tests` {
         func `A failing call ends the process`(answer: Int) async {
             await #expect(processExitsWith: .failure) { [answer] in
                 var storage = [UInt8](repeating: 0, count: 4)
+                var calls = 0
                 storage.withUnsafeMutableBytes { buffer in
-                    unsafe Random.System.fill(buffer) { _ in answer }
+                    unsafe Random.System.fill(buffer) { rest in
+                        calls += 1
+                        return calls == 1 ? answer : rest.count
+                    }
                 }
             }
         }
