@@ -1,56 +1,56 @@
 [
   {
     "place": "Sources/Random/Random.System.swift fill precondition",
-    "digest": "559c7b8dee85ab18-7264806c4bab666d",
+    "digest": "559c7b8dee85ab18-d9f6a292a5d5310a",
     "claim": "precondition",
     "reason": "The condition belongs to `fill(_:from:)`, which is `@unsafe` and not public: its `source` answers with the number of bytes it wrote into the rest of the buffer, or a negated error number. Any other answer than 1 to `rest.count`, or `EINTR`, means that bytes are not there, so the process ends rather than let a caller go on with them. The one source outside tests is `getrandom`, which can fail (`ENOSYS`, `EPERM` under a syscall filter), so the stop can be reached. The exit test in `Random.System Tests.swift` holds the boundary.",
     "writer": 11129
   },
   {
     "place": "Sources/Random/Random.System.swift fill unseen",
-    "digest": "99837a0557516d1c-2aa4a9276f7d1a64",
+    "digest": "99837a0557516d1c-e2145de63a2268f5",
     "claim": "safe",
     "reason": "`swift_random_system_v1` in `shim.h` hands `rest.baseAddress` and `rest.count`, both of the one buffer that is still to fill, to `getrandom`, which writes at most that many bytes and answers a failure with a number; the shim returns it and does not stop the process.",
     "writer": 11129
   },
   {
     "place": "Sources/Random/Random.Seeded.swift fill unseen",
-    "digest": "07368824c8161776-87630c88d8d06eb2",
+    "digest": "07368824c8161776-794482fefab7c7ed",
     "claim": "safe",
     "reason": "The offset comes from `bytes.byteOffsets`, the offsets of this span, and one UInt8 is one byte with no alignment, so each write stays inside the span.",
     "writer": 11129
   },
   {
     "place": "Sources/Random Sample/Swift.Collection.swift sample range",
-    "digest": "b4243f60bb763ead-9241edd5edc5c25f",
+    "digest": "b4243f60bb763ead-7b30015cff1b4620",
     "claim": "safe",
     "reason": "The guards before the loop give 0 < size < total, and `rank` is at least 0, so `top`, total - size + rank, is at least 1.",
     "writer": 11129
   },
   {
     "place": "Sources/Random Sample/Swift.Collection.swift sample unseen",
-    "digest": "3ba01428bc0f3454-9241edd5edc5c25f",
+    "digest": "3ba01428bc0f3454-7b30015cff1b4620",
     "claim": "safe",
     "reason": "The offsets come from `chosen`, which holds only numbers from 0 to `total - 1`, and `sorted()` gives them in rising order, so each step goes forward and ends before `endIndex`.",
     "writer": 11129
   },
   {
     "place": "Sources/Random Sample/Swift.Collection.swift sample index",
-    "digest": "b2103a8ee1cccb6c-9241edd5edc5c25f",
+    "digest": "b2103a8ee1cccb6c-7b30015cff1b4620",
     "claim": "safe",
     "reason": "`index` was moved to an offset out of `chosen`, which holds only numbers from 0 to `total - 1`, where `total` is the count of this collection, so it is before `endIndex`.",
     "writer": 11129
   },
   {
     "place": "Sources/Random Sample/Swift.Sequence.swift sample index",
-    "digest": "97888e5a8fd0b84e-9241edd5edc5c25f",
+    "digest": "97888e5a8fd0b84e-7b30015cff1b4620",
     "claim": "safe",
     "reason": "`integer(in:)` gives a number inside its range, here 0 to size - 1, and the condition of the loop holds `reservoir.count == size`.",
     "writer": 11129
   },
   {
     "place": "Sources/Random/Random.System.swift fill call",
-    "digest": "7b6443fa2ac9391d-2aa4a9276f7d1a64",
+    "digest": "7b6443fa2ac9391d-e2145de63a2268f5",
     "claim": "precondition",
     "reason": "The call hands `getrandom`'s answer to `fill(_:from:)`, which is `@unsafe` and stops the process where the answer says that bytes are not there. `fill(_:)` passes that condition on and does not throw: a caller must not go on with bytes that are not random, and a thrown error can be discarded.",
     "writer": 11129
