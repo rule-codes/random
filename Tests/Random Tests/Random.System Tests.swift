@@ -1,4 +1,5 @@
 import Random_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Random
@@ -73,7 +74,7 @@ extension Random.`System Tests` {
             #expect(calls == 2)
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [-38, -14, 0, 5])
+        @Test(.hang, arguments: [-38, -14, 0, 5])
         func `A failing call ends the process`(answer: Int) async {
             await #expect(processExitsWith: .failure) { [answer] in
                 var storage = [UInt8](repeating: 0, count: 4)
