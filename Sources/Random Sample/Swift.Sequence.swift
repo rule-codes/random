@@ -37,7 +37,7 @@
             if arrangement == .preserved {
                 reservoir.sort { $0.position < $1.position }
             }
-            return reservoir.map(\.element)
+            return reservoir.map { $0.element }
         }
     }
 #endif
